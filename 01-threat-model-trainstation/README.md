@@ -1,6 +1,6 @@
 # 01 · Attack Surface Mapping & Threat Model (STRIDE)
 
-An offensive-first attack surface map and STRIDE threat model for **TrainStation**, a multi-tenant strength-coaching web application (Next.js App Router, React, PostgreSQL, Prisma) hosted on a self-managed Linux home server behind an edge reverse proxy and WAF.
+An offensive-first attack surface map and STRIDE threat model for **TrainStation**, a multi-tenant strength-coaching web application (Next.js App Router, React, PostgreSQL, Prisma) hosted on a self-managed Linux home server behind **Cloudflare Tunnel**, **Nginx**, **CrowdSec AppSec WAF (OWASP CRS)**, and **Tailscale WireGuard**.
 
 ---
 
@@ -26,10 +26,10 @@ An offensive-first attack surface map and STRIDE threat model for **TrainStation
 
 ```mermaid
 flowchart LR
-    U[User Browser / Mobile Client] -->|HTTPS| EDGE[Edge Tunnel & Reverse Proxy]
+    U[User Browser / Mobile Client] -->|HTTPS| EDGE[Cloudflare Tunnel & Nginx]
 
     subgraph TB1["TB1: Public Edge"]
-        EDGE <--> WAF[Local OWASP CRS WAF & Bouncer]
+        EDGE <--> WAF[CrowdSec Bouncer + AppSec WAF]
     end
 
     subgraph TB2["TB2: Application Runtime (Isolated Container)"]
@@ -44,7 +44,7 @@ flowchart LR
         APP --> EXT[Outbound Notifications]
     end
 
-    ADM[Operator via Private VPN Mesh] -.->|Default-Deny ACL| OPS[Internal Staging & Ops Tools]
+    ADM[Operator via Tailscale] -.->|WireGuard Default-Deny ACL| OPS[Staging, Dozzle & Edge Console]
 ```
 
 ### Trust Boundaries

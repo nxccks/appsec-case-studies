@@ -8,14 +8,14 @@ Structured logging, automatic PII/secret redaction, cross-layer request correlat
 
 ```mermaid
 flowchart LR
-    REQ[Client Request] -->|Edge Trace ID| RP[Reverse Proxy JSON Audit Log]
-    RP -->|x-request-id| APP[Application Structured JSON Logger]
-    APP -->|Rotated stdout/stderr| DOCK[Container Log Rotation]
+    REQ[Client Request] -->|Edge Trace ID| RP[Nginx JSON Audit Log]
+    RP -->|x-request-id| APP[Next.js Structured JSON Logger]
+    APP -->|Rotated stdout/stderr| DOCK[Docker json-file Rotation]
     APP -->|Security Audit Rows| PG[(PostgreSQL Database)]
 
-    DOCK --> VIEW[Mesh-Only Container Log Viewer]
+    DOCK --> VIEW[Dozzle Log Viewer - Tailscale Only]
     DOCK --> CLI[Host Log Triage CLI]
-    RP --> CONSOLE[Mesh-Only Edge Security Console]
+    RP --> CONSOLE[Custom Edge Security Console - Tailscale Only]
     PG --> CONSOLE
     PG --> CLI
 ```
@@ -63,5 +63,5 @@ During [03 · White-Box Web Penetration Test Report](../03-whitebox-pentest-repo
 
 ## 4. Retention & Operator Visibility
 
-- **Log rotation & retention:** Container JSON logs are size- and count-bounded; database audit and sign-in tables are automatically pruned on a rolling retention schedule; reverse proxy logs rotate via `logrotate`.
-- **CLI & Mesh-Only Web Visibility:** Fast host CLI filtering (live stream, error filter, cross-layer request ID trace) paired with a mesh-only container log viewer and a custom responsive Edge Security Console for reviewing WAF blocks, active bans, and edge health.
+- **Log rotation & retention:** Docker `json-file` logs are size- and count-bounded; PostgreSQL audit and sign-in tables are automatically pruned on a rolling retention schedule; Nginx logs rotate via `logrotate`.
+- **CLI & Tailscale-Only Web Visibility:** Fast host CLI filtering (live stream, error filter, cross-layer request ID trace) paired with **Dozzle** (read-only Docker socket log viewer) and a custom Python **Edge Security Console** (wrapping **CrowdSec** `cscli`, Nginx JSON audit logs, and Postgres sign-in telemetry) for reviewing WAF blocks, active bans, and edge health.
